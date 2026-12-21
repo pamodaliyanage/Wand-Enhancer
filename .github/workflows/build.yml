@@ -30,12 +30,11 @@ jobs:
       - name: Build unsigned executable
         shell: pwsh
         run: |
-          $argsList = @('-Configuration', 'Release')
           if ('${{ inputs.enable_update_notifications }}' -eq 'true') {
-            $argsList += '-EnableUpdateNotifications'
+            ./build.ps1 -Configuration Release -EnableUpdateNotifications
+          } else {
+            ./build.ps1 -Configuration Release
           }
-
-          ./build.ps1 @argsList
           $exitCode = $LASTEXITCODE
 
           $exePath = 'WandEnhancer/bin/Release/WandEnhancer.exe'
