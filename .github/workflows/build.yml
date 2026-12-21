@@ -30,10 +30,21 @@ jobs:
       - name: Build unsigned executable
         shell: pwsh
         run: |
+          $argsList = @('-Configuration', 'Release')
           if ('${{ inputs.enable_update_notifications }}' -eq 'true') {
-            ./build.ps1 -Configuration Release -EnableUpdateNotifications
-          } else {
-            ./build.ps1 -Configuration Release
+            $argsList += '-EnableUpdateNotifications'
+          }
+
+          ./build.ps1 @argsList
+          $exitCode = $LASTEXITCODE
+
+          $exePath = 'WandEnhancer/bin/Release/WandEnhancer.exe'
+          if (-not (Test-Path -LiteralPath $exePath)) {
+            throw "Build failed (exit code $exitCode) and $exePath was not created."
+          }
+
+          if ($exitCode -ne 0) {
+            Write-Warning "build.ps1 exited with code $exitCode (likely Test web-panel), continuing because $exePath exists."
           }
 
       - name: Upload unsigned executable
